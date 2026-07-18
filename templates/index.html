@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoiceWeave — English to Tamil</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Noto+Serif+Tamil:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg1:#0f0c29;
+  --bg2:#302b63;
+  --bg3:#24243e;
+  --card:#ffffff0f;
+  --card-s:#ffffff18;
+  --border:#ffffff22;
+  --border-h:#ffffff44;
+  --pink:#ff6ec7;
+  --violet:#a855f7;
+  --cyan:#22d3ee;
+  --lime:#a3e635;
+  --orange:#fb923c;
+  --yellow:#fbbf24;
+  --white:#ffffff;
+  --offwhite:#e2e8f0;
+  --muted:#94a3b8;
+  --dim:#64748b;
+  --err:#f87171;
+  --male:#38bdf8;
+  --female:#e879f9;
+  --child:#fb923c;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Outfit',sans-serif;
+  min-height:100vh;overflow-x:hidden;
+  color:var(--white);
+  background:linear-gradient(135deg,var(--bg1) 0%,var(--bg2) 50%,var(--bg3) 100%);
+  background-attachment:fixed;
+}
+
+/* ── ANIMATED MESH BG ── */
+.mesh{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.mesh-blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.35;animation:blobFloat var(--dur,18s) ease-in-out infinite alternate}
+.b1{width:600px;height:600px;background:radial-gradient(circle,#7c3aed,#4f46e5);top:-200px;left:-100px;--dur:20s}
+.b2{width:500px;height:500px;background:radial-gradient(circle,#db2777,#9333ea);top:20%;right:-150px;--dur:25s;animation-delay:-8s}
+.b3{width:700px;height:700px;background:radial-gradient(circle,#0891b2,#0e7490);bottom:-200px;left:20%;--dur:22s;animation-delay:-5s}
+.b4{width:400px;height:400px;background:radial-gradient(circle,#d97706,#ea580c);bottom:10%;right:10%;--dur:17s;animation-delay:-12s}
+@keyframes blobFloat{0%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,-60px) scale(1.08)}66%{transform:translate(-30px,40px) scale(.95)}100%{transform:translate(20px,-20px) scale(1.04)}}
+
+.grid-overlay{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:60px 60px}
+
+/* ── PAGE SYSTEM ── */
+.page{display:none;position:relative;z-index:2;min-height:100vh}
+.page.active{display:block;animation:pgIn .5s cubic-bezier(.16,1,.3,1) both}
+@keyframes pgIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+.wrap{max-width:860px;margin:0 auto;padding:52px 24px 90px}
+.wrap.slim{max-width:740px}
+
+/* ── GLASSMORPHISM ── */
+.glass{background:rgba(255,255,255,.08);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.18);border-radius:20px}
+.glass-dark{background:rgba(0,0,0,.2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.12);border-radius:16px}
+
+/* ════════ MASTHEAD ════════ */
+.masthead{text-align:center;margin-bottom:44px;animation:slideD .9s cubic-bezier(.16,1,.3,1) both}
+@keyframes slideD{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:translateY(0)}}
+
+.top-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:50px;padding:6px 18px;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--cyan);margin-bottom:22px;backdrop-filter:blur(10px)}
+.top-pill::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:liveDot 1.5s ease-in-out infinite alternate}
+@keyframes liveDot{0%{opacity:.4;transform:scale(.7)}100%{opacity:1;transform:scale(1)}}
+
+.site-name{font-size:clamp(3.2rem,8vw,6rem);font-weight:900;line-height:.95;letter-spacing:-3px;background:linear-gradient(135deg,#fff 0%,#f0abfc 30%,#818cf8 60%,#22d3ee 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:14px}
+.site-name span{background:linear-gradient(135deg,var(--pink),var(--violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+.tagline-row{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.tl-chip{padding:6px 16px;border-radius:50px;font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:600}
+.tl-chip.en{background:linear-gradient(135deg,rgba(251,146,60,.25),rgba(239,68,68,.2));border:1px solid rgba(251,146,60,.4);color:#fed7aa}
+.tl-chip.ta{background:linear-gradient(135deg,rgba(34,211,238,.2),rgba(99,102,241,.2));border:1px solid rgba(34,211,238,.35);color:#a5f3fc;font-family:'Noto Serif Tamil',serif;font-size:14px}
+.tl-arrow{font-size:20px;background:linear-gradient(135deg,var(--pink),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:arrPulse 2s ease-in-out infinite}
+@keyframes arrPulse{0%,100%{opacity:.4;transform:scaleX(.7)}50%{opacity:1;transform:scaleX(1)}}
+.tamil-sub{font-family:'Noto Serif Tamil',serif;font-size:16px;font-weight:400;background:linear-gradient(135deg,#a5f3fc,#818cf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* ── WAVEFORM ── */
+.waveform{display:flex;align-items:center;justify-content:center;gap:3px;height:52px;margin-bottom:28px;animation:fdU .8s .1s cubic-bezier(.16,1,.3,1) both}
+@keyframes fdU{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.wb{width:4px;border-radius:4px;animation:wbA var(--d,1s) ease-in-out infinite alternate;animation-delay:var(--del,0s)}
+@keyframes wbA{0%{height:3px;opacity:.2}100%{height:var(--h,30px);opacity:1}}
+
+/* ════════ UPLOAD CARD ════════ */
+.upload-card{background:rgba(255,255,255,.07);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:2px dashed rgba(255,255,255,.25);border-radius:24px;cursor:pointer;position:relative;overflow:hidden;transition:all .35s cubic-bezier(.16,1,.3,1);animation:fdU .8s .2s cubic-bezier(.16,1,.3,1) both}
+.upload-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% -20%,rgba(168,85,247,.18),transparent 65%);pointer-events:none;transition:opacity .35s}
+.upload-card:hover{border-color:rgba(168,85,247,.6);background:rgba(255,255,255,.11);transform:translateY(-4px);box-shadow:0 20px 60px rgba(168,85,247,.25),0 0 0 1px rgba(168,85,247,.3)}
+.upload-card:hover::before{background:radial-gradient(ellipse 70% 60% at 50% -10%,rgba(168,85,247,.28),transparent 60%)}
+.upload-card.drag-on{border-color:var(--cyan);border-style:solid;background:rgba(34,211,238,.08)}
+.upload-card.has-file{border-color:rgba(163,230,53,.5);border-style:solid;background:rgba(163,230,53,.05)}
+#fileInput{display:none}
+.upload-inner{padding:50px 36px;text-align:center}
+
+.up-icon-wrap{width:88px;height:88px;margin:0 auto 22px;position:relative}
+.up-icon-circle{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,rgba(168,85,247,.3),rgba(34,211,238,.2));border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:36px;box-shadow:0 0 30px rgba(168,85,247,.3),inset 0 1px 0 rgba(255,255,255,.15);animation:iconFloat 3s ease-in-out infinite}
+@keyframes iconFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.up-ring{position:absolute;border-radius:50%;border:1px solid rgba(168,85,247,.25);animation:ringEx 2.5s ease-in-out infinite}
+.up-ring.r1{inset:-10px;animation-delay:0s}
+.up-ring.r2{inset:-22px;animation-delay:.8s;border-color:rgba(168,85,247,.12)}
+.up-ring.r3{inset:-34px;animation-delay:1.6s;border-color:rgba(168,85,247,.06)}
+@keyframes ringEx{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.06);opacity:1}}
+
+.up-head{font-size:26px;font-weight:700;color:var(--white);margin-bottom:8px;letter-spacing:-.5px}
+.up-sub{font-size:13px;color:rgba(255,255,255,.55);letter-spacing:.5px}
+.up-sub b{color:var(--pink);font-weight:600}
+.fmt-row{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.fmt{font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:3px 10px;border:1px solid rgba(255,255,255,.15);border-radius:6px;color:rgba(255,255,255,.45);background:rgba(255,255,255,.05)}
+
+/* ── FILE PILL ── */
+.file-pill{display:none;align-items:center;gap:12px;background:rgba(163,230,53,.08);border:1px solid rgba(163,230,53,.25);border-radius:14px;padding:14px 18px;margin-top:14px}
+.file-pill.show{display:flex;animation:fdU .35s cubic-bezier(.16,1,.3,1)}
+.fp-ic{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,rgba(163,230,53,.2),rgba(34,211,238,.15));display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.fp-inf{flex:1;min-width:0}
+.fp-nm{font-size:14px;font-weight:600;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fp-sz{font-size:11px;color:rgba(255,255,255,.45);margin-top:2px}
+.fp-rm{background:none;border:none;cursor:pointer;color:rgba(255,255,255,.35);font-size:18px;padding:5px;border-radius:8px;transition:.2s;line-height:1}
+.fp-rm:hover{color:var(--err);background:rgba(248,113,113,.15)}
+
+/* ── AUDIO PLAYER ── */
+.audio-row{display:none;margin-top:14px}
+.audio-row.show{display:block;animation:fdU .4s cubic-bezier(.16,1,.3,1)}
+.a-lbl{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:9px;display:flex;align-items:center;gap:8px}
+.a-lbl::before{content:'';width:20px;height:1px;background:rgba(255,255,255,.2)}
+.a-shell{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 18px}
+audio{width:100%;accent-color:var(--violet)}
+
+/* ════════ VOICE SELECTOR ════════ */
+.voice-selector{display:none;margin-top:20px}
+.voice-selector.show{display:block;animation:fdU .45s cubic-bezier(.16,1,.3,1)}
+.vs-header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.vs-title{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.45);font-weight:500}
+.vs-line{flex:1;height:1px;background:rgba(255,255,255,.1)}
+.vs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+
+.vm-card{border-radius:18px;padding:22px 16px;cursor:pointer;text-align:center;position:relative;overflow:hidden;transition:all .3s cubic-bezier(.16,1,.3,1);background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.1);user-select:none}
+.vm-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 70% at 50% -10%,var(--vc-glow,.0),transparent 65%);opacity:0;transition:opacity .3s}
+.vm-card:hover{transform:translateY(-5px) scale(1.02)}
+.vm-card:hover::before{opacity:1}
+.vm-card.selected{border-color:var(--vc-border);background:var(--vc-bg);box-shadow:0 0 0 1px var(--vc-border),0 8px 32px var(--vc-shadow);transform:translateY(-4px)}
+.vm-card.selected::before{opacity:1}
+.vm-card.selected .vm-check{opacity:1;transform:scale(1) rotate(0deg)}
+.vm-card[data-mode=male]{--vc-glow:rgba(56,189,248,.3);--vc-border:rgba(56,189,248,.55);--vc-bg:rgba(56,189,248,.1);--vc-shadow:rgba(56,189,248,.3)}
+.vm-card[data-mode=female]{--vc-glow:rgba(232,121,249,.3);--vc-border:rgba(232,121,249,.55);--vc-bg:rgba(232,121,249,.1);--vc-shadow:rgba(232,121,249,.3)}
+.vm-card[data-mode=child]{--vc-glow:rgba(251,146,60,.3);--vc-border:rgba(251,146,60,.55);--vc-bg:rgba(251,146,60,.1);--vc-shadow:rgba(251,146,60,.3)}
+
+.vm-check{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;opacity:0;transform:scale(.3) rotate(-90deg);transition:.3s cubic-bezier(.34,1.56,.64,1)}
+.vm-card[data-mode=male] .vm-check{background:linear-gradient(135deg,#38bdf8,#0ea5e9)}
+.vm-card[data-mode=female] .vm-check{background:linear-gradient(135deg,#e879f9,#a855f7)}
+.vm-card[data-mode=child] .vm-check{background:linear-gradient(135deg,#fb923c,#f97316)}
+
+.vm-emoji{font-size:36px;display:block;margin-bottom:12px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3));animation:emojiFloat 3s ease-in-out infinite;animation-delay:var(--ed,0s)}
+@keyframes emojiFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.vm-card[data-mode=male] .vm-emoji{--ed:0s}
+.vm-card[data-mode=female] .vm-emoji{--ed:.5s}
+.vm-card[data-mode=child] .vm-emoji{--ed:1s}
+
+.vm-name{font-size:17px;font-weight:700;color:var(--white);margin-bottom:5px;letter-spacing:-.3px}
+.vm-desc{font-size:11px;color:rgba(255,255,255,.45);line-height:1.6;letter-spacing:.3px}
+
+.vm-badge-row{display:none;align-items:center;gap:10px;margin-top:12px;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.vm-badge-row.show{display:flex;animation:fdU .3s ease}
+.vb-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;animation:liveDot 1.2s ease-in-out infinite alternate}
+[data-mode=male] .vb-dot,.vm-badge-row[data-mode=male] .vb-dot{background:var(--male);box-shadow:0 0 8px var(--male)}
+[data-mode=female] .vm-badge-row .vb-dot,.vm-badge-row[data-mode=female] .vb-dot{background:var(--female);box-shadow:0 0 8px var(--female)}
+[data-mode=child] .vm-badge-row .vb-dot,.vm-badge-row[data-mode=child] .vb-dot{background:var(--child);box-shadow:0 0 8px var(--child)}
+.vb-text{font-size:12px;color:rgba(255,255,255,.6);letter-spacing:.3px}
+.vb-text strong{color:var(--white);font-weight:600}
+
+/* ════════ CONVERT BUTTON ════════ */
+.btn-convert{width:100%;margin-top:18px;padding:20px 28px;font-family:'Outfit',sans-serif;font-size:20px;font-weight:800;color:#fff;letter-spacing:.5px;border:none;border-radius:18px;cursor:pointer;position:relative;overflow:hidden;transition:all .35s cubic-bezier(.16,1,.3,1);background:linear-gradient(135deg,#7c3aed 0%,#a855f7 35%,#db2777 70%,#f97316 100%);background-size:200% 200%;background-position:0% 50%;animation:fdU .9s .35s cubic-bezier(.16,1,.3,1) both;box-shadow:0 8px 32px rgba(168,85,247,.4)}
+.btn-convert::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);transform:translateX(-100%);transition:transform .6s}
+.btn-convert:hover{background-position:100% 50%;transform:translateY(-3px);box-shadow:0 16px 48px rgba(168,85,247,.5)}
+.btn-convert:hover::before{transform:translateX(100%)}
+.btn-convert:active{transform:translateY(0)}
+.btn-convert:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none;background-position:0% 50%}
+.btn-convert:disabled::before{display:none}
+
+/* ── ERROR ── */
+.err-box{display:none;margin-top:12px;padding:13px 17px;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);border-radius:12px;font-size:12px;color:var(--err);letter-spacing:.3px}
+.err-box.show{display:block;animation:fdU .3s ease}
+
+/* ════════ PROGRESS ════════ */
+.prog-wrap{display:none;margin-top:20px}
+.prog-wrap.show{display:block;animation:fdU .4s cubic-bezier(.16,1,.3,1)}
+.prog-card{background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:20px 22px;backdrop-filter:blur(20px)}
+.prog-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.prog-lbl{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.4);font-weight:500}
+.prog-pct{font-size:22px;font-weight:800;background:linear-gradient(135deg,var(--pink),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.prog-track{height:8px;background:rgba(255,255,255,.08);border-radius:8px;overflow:hidden;position:relative}
+.prog-fill{height:100%;width:0%;border-radius:8px;transition:width .4s ease;background:linear-gradient(90deg,#7c3aed,#a855f7,#ec4899,#f97316);background-size:200% 100%;animation:gradShift 2s linear infinite;position:relative}
+@keyframes gradShift{0%{background-position:0% 0%}100%{background-position:200% 0%}}
+.prog-fill::after{content:'';position:absolute;right:-3px;top:-4px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#fff,#e879f9);box-shadow:0 0 12px #e879f9,0 0 24px rgba(232,121,249,.5);animation:orb .7s ease-in-out infinite alternate}
+@keyframes orb{0%{opacity:.6;transform:scale(.7)}100%{opacity:1;transform:scale(1)}}
+.prog-msg{font-size:12px;color:rgba(255,255,255,.45);margin-top:10px;letter-spacing:.3px}
+.chunk-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:14px}
+.ct{width:10px;height:10px;border-radius:3px;background:rgba(255,255,255,.1);transition:.3s}
+.ct.live{background:var(--pink);box-shadow:0 0 8px var(--pink);animation:ctPulse .5s ease infinite alternate}
+.ct.done{background:var(--lime);box-shadow:0 0 6px var(--lime);animation:none}
+@keyframes ctPulse{0%{opacity:.4;transform:scale(.7)}100%{opacity:1;transform:scale(1)}}
+
+/* ════════ RESULT PANEL ════════ */
+.result-wrap{display:none;margin-top:22px}
+.result-wrap.show{display:block;animation:fdU .55s cubic-bezier(.16,1,.3,1)}
+.result-panel{background:rgba(255,255,255,.07);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid rgba(255,255,255,.18);border-radius:24px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative}
+.result-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#7c3aed,#a855f7,#ec4899,#f97316,#fbbf24)}
+.rp-head{padding:22px 24px 18px;display:flex;align-items:center;gap:14px;border-bottom:1px solid rgba(255,255,255,.1)}
+.rp-check{width:44px;height:44px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,rgba(163,230,53,.25),rgba(34,211,238,.2));border:1px solid rgba(163,230,53,.4);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 20px rgba(163,230,53,.2)}
+.rp-title{font-size:22px;font-weight:800;letter-spacing:-.3px;background:linear-gradient(135deg,#a3e635,#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.rp-sub{font-size:12px;color:rgba(255,255,255,.4);margin-top:3px;font-family:'Noto Serif Tamil',serif}
+.rp-tags{margin-left:auto;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.tag{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;font-weight:600;padding:4px 12px;border-radius:20px;white-space:nowrap}
+.tag.mode-male{background:rgba(56,189,248,.18);color:#7dd3fc;border:1px solid rgba(56,189,248,.3)}
+.tag.mode-female{background:rgba(232,121,249,.18);color:#f0abfc;border:1px solid rgba(232,121,249,.3)}
+.tag.mode-child{background:rgba(251,146,60,.18);color:#fdba74;border:1px solid rgba(251,146,60,.3)}
+.tag.engine{background:rgba(163,230,53,.12);color:#bef264;border:1px solid rgba(163,230,53,.25)}
+.rp-body{padding:20px 24px}
+
+/* ── TEXT NAV ── */
+.text-nav{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.btn-tnav{padding:18px 16px;border:none;border-radius:16px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:4px;transition:all .3s cubic-bezier(.16,1,.3,1);position:relative;overflow:hidden}
+.btn-tnav::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;transform:scaleX(0);transition:.3s;transform-origin:left;border-radius:2px}
+.btn-tnav:hover{transform:translateY(-4px)}
+.btn-tnav:hover::after{transform:scaleX(1)}
+.btn-tnav.en-n{background:rgba(251,146,60,.1);border:1px solid rgba(251,146,60,.25)}
+.btn-tnav.en-n::after{background:linear-gradient(90deg,var(--orange),var(--yellow))}
+.btn-tnav.en-n:hover{background:rgba(251,146,60,.18);box-shadow:0 8px 28px rgba(251,146,60,.2)}
+.btn-tnav.ta-n{background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.2)}
+.btn-tnav.ta-n::after{background:linear-gradient(90deg,var(--cyan),var(--violet))}
+.btn-tnav.ta-n:hover{background:rgba(34,211,238,.15);box-shadow:0 8px 28px rgba(34,211,238,.18)}
+.tn-icon{font-size:22px;margin-bottom:2px}
+.tn-label{font-size:15px;font-weight:700;color:var(--white);letter-spacing:-.2px}
+.tn-sub{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.4)}
+.tn-arr{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:16px;color:rgba(255,255,255,.3);transition:.3s}
+.btn-tnav:hover .tn-arr{color:var(--white);transform:translateY(-50%) translateX(4px)}
+
+/* ── ACTION ROW ── */
+.action-row{display:flex;gap:10px;margin-top:14px}
+.btn-dl{flex:1;padding:14px 18px;background:linear-gradient(135deg,rgba(163,230,53,.2),rgba(34,211,238,.15));border:1px solid rgba(163,230,53,.35);border-radius:14px;color:var(--lime);font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:.3s;font-family:'Outfit',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-dl:hover{background:linear-gradient(135deg,rgba(163,230,53,.3),rgba(34,211,238,.22));transform:translateY(-2px);box-shadow:0 8px 24px rgba(163,230,53,.2)}
+.btn-again{padding:14px 18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:14px;color:rgba(255,255,255,.5);font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:.3s;font-family:'Outfit',sans-serif}
+.btn-again:hover{color:var(--white);border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.1)}
+
+/* ════════ FEATURE STRIP ════════ */
+.feat-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:36px;animation:fdU .9s .5s cubic-bezier(.16,1,.3,1) both}
+.feat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:18px 16px;transition:all .3s cubic-bezier(.16,1,.3,1);display:flex;align-items:center;gap:12px}
+.feat:hover{background:rgba(255,255,255,.1);transform:translateY(-3px);border-color:rgba(255,255,255,.2);box-shadow:0 8px 28px rgba(0,0,0,.2)}
+.feat-ic{width:44px;height:44px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px}
+.feat-ic.a{background:linear-gradient(135deg,rgba(251,146,60,.25),rgba(239,68,68,.18))}
+.feat-ic.b{background:linear-gradient(135deg,rgba(34,211,238,.2),rgba(99,102,241,.18))}
+.feat-ic.c{background:linear-gradient(135deg,rgba(168,85,247,.22),rgba(236,72,153,.18))}
+.feat-nm{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:4px;font-weight:500}
+.feat-vl{font-size:14px;font-weight:700;color:var(--white)}
+
+/* ── FOOTER ── */
+.site-ft{margin-top:60px;padding-top:24px;text-align:center;border-top:1px solid rgba(255,255,255,.08);animation:fdU .9s .6s cubic-bezier(.16,1,.3,1) both}
+.ft-en{font-size:11px;color:rgba(255,255,255,.3);letter-spacing:3px;text-transform:uppercase}
+.ft-ta{font-family:'Noto Serif Tamil',serif;font-size:14px;margin-top:6px;background:linear-gradient(135deg,rgba(163,230,53,.6),rgba(34,211,238,.5));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* ════════ TEXT PAGES ════════ */
+.tp-nav{display:flex;align-items:center;gap:14px;padding-bottom:24px;margin-bottom:36px;border-bottom:1px solid rgba(255,255,255,.1);animation:slideD .7s cubic-bezier(.16,1,.3,1) both}
+.btn-back{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:10px;color:rgba(255,255,255,.6);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:.3s;font-family:'Outfit',sans-serif;white-space:nowrap}
+.btn-back:hover{border-color:var(--orange);color:var(--orange);transform:translateX(-3px);background:rgba(251,146,60,.08)}
+.tp-title{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:900;letter-spacing:-1.5px;line-height:1}
+.tp-title.en{background:linear-gradient(135deg,#fff,#fed7aa,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.tp-title.ta{font-family:'Noto Serif Tamil',serif;font-weight:700;background:linear-gradient(135deg,#a5f3fc,#22d3ee,#818cf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+.text-card{background:rgba(255,255,255,.07);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.15);border-radius:22px;padding:32px;position:relative;overflow:hidden;animation:fdU .7s .1s cubic-bezier(.16,1,.3,1) both;box-shadow:0 16px 48px rgba(0,0,0,.25)}
+.text-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.text-card.en-c::before{background:linear-gradient(90deg,transparent,#fb923c,transparent)}
+.text-card.ta-c::before{background:linear-gradient(90deg,transparent,#22d3ee,transparent)}
+.lang-flag{display:inline-flex;align-items:center;gap:8px;font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:5px 14px;border-radius:20px;margin-bottom:22px;font-weight:600}
+.lang-flag.en{background:rgba(251,146,60,.12);color:#fdba74;border:1px solid rgba(251,146,60,.25)}
+.lang-flag.ta{background:rgba(34,211,238,.1);color:#a5f3fc;border:1px solid rgba(34,211,238,.22);font-family:'Noto Serif Tamil',serif;font-size:13px}
+.t-body{font-size:16px;line-height:2;color:rgba(255,255,255,.85);white-space:pre-wrap;word-break:break-word;font-weight:400}
+.t-body.ta{font-family:'Noto Serif Tamil',serif;font-size:18px;line-height:2.1;color:rgba(200,245,255,.9)}
+.text-ft{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:18px;border-top:1px solid rgba(255,255,255,.1)}
+.ch-info{font-size:11px;color:rgba(255,255,255,.3);letter-spacing:1px}
+.btn-copy{padding:7px 16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:8px;color:rgba(255,255,255,.5);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:.25s;font-family:'Outfit',sans-serif}
+.btn-copy:hover,.btn-copy.ok{border-color:var(--lime);color:var(--lime);background:rgba(163,230,53,.08)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:28px;right:28px;z-index:99;background:rgba(15,12,41,.9);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:14px 20px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--lime);transform:translateX(140%);transition:transform .38s cubic-bezier(.16,1,.3,1);backdrop-filter:blur(24px);box-shadow:0 8px 32px rgba(0,0,0,.4),0 0 0 1px rgba(163,230,53,.2)}
+.toast.show{transform:translateX(0)}
+.t-dot{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime);flex-shrink:0;animation:liveDot .9s ease-in-out infinite alternate}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.35)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:600px){
+  .vs-grid{grid-template-columns:1fr}
+  .feat-strip{grid-template-columns:1fr}
+  .text-nav{grid-template-columns:1fr}
+  .action-row{flex-direction:column}
+  .upload-inner{padding:36px 22px}
+}
+</style>
+</head>
+<body>
+
+<div class="mesh">
+  <div class="mesh-blob b1"></div>
+  <div class="mesh-blob b2"></div>
+  <div class="mesh-blob b3"></div>
+  <div class="mesh-blob b4"></div>
+</div>
+<div class="grid-overlay"></div>
+
+<!-- ══════════════ PAGE: HOME ══════════════ -->
+<div class="page active" id="pg-home">
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="top-pill">AI Voice Translation</div>
+    <h1 class="site-name">Voice<span>Weave</span></h1>
+    <div class="tagline-row">
+      <span class="tl-chip en">English</span>
+      <span class="tl-arrow">⟶</span>
+      <span class="tl-chip ta">தமிழ்</span>
+    </div>
+    <div class="tamil-sub">குரல் மொழிபெயர்ப்பு · Voice Cloning</div>
+  </header>
+
+  <div class="waveform" id="waveDeco"></div>
+
+  <div class="upload-card" id="uploadCard">
+    <input type="file" id="fileInput" accept=".wav,.mp3,.ogg,.flac,.m4a,.aac">
+    <div class="upload-inner">
+      <div class="up-icon-wrap">
+        <div class="up-ring r1"></div>
+        <div class="up-ring r2"></div>
+        <div class="up-ring r3"></div>
+        <div class="up-icon-circle">🎙</div>
+      </div>
+      <h2 class="up-head">Drop your English audio</h2>
+      <p class="up-sub">or <b>click to browse</b> your files</p>
+      <div class="fmt-row">
+        <span class="fmt">WAV</span><span class="fmt">MP3</span>
+        <span class="fmt">OGG</span><span class="fmt">FLAC</span><span class="fmt">M4A</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="file-pill" id="filePill">
+    <div class="fp-ic">🎵</div>
+    <div class="fp-inf">
+      <div class="fp-nm" id="fpName">—</div>
+      <div class="fp-sz" id="fpSize">—</div>
+    </div>
+    <button class="fp-rm" id="fpRemove">✕</button>
+  </div>
+
+  <div class="audio-row" id="origRow">
+    <div class="a-lbl">Original English Audio</div>
+    <div class="a-shell"><audio id="origAudio" controls preload="metadata"></audio></div>
+  </div>
+
+  <div class="voice-selector" id="voiceSelector">
+    <div class="vs-header">
+      <span class="vs-title">Select Output Voice</span>
+      <div class="vs-line"></div>
+    </div>
+    <div class="vs-grid">
+      <div class="vm-card" data-mode="male" onclick="selectVoice('male')">
+        <span class="vm-check">✓</span>
+        <span class="vm-emoji">👨</span>
+        <div class="vm-name">Male</div>
+        <div class="vm-desc">Deep · Deliberate<br>Lower pitch voice</div>
+      </div>
+      <div class="vm-card selected" data-mode="female" onclick="selectVoice('female')">
+        <span class="vm-check">✓</span>
+        <span class="vm-emoji">👩</span>
+        <div class="vm-name">Female</div>
+        <div class="vm-desc">Clear · Natural<br>Default Tamil voice</div>
+      </div>
+      <div class="vm-card" data-mode="child" onclick="selectVoice('child')">
+        <span class="vm-check">✓</span>
+        <span class="vm-emoji">🧒</span>
+        <div class="vm-name">Child</div>
+        <div class="vm-desc">Light · Bright<br>Higher pitch voice</div>
+      </div>
+    </div>
+    <div class="vm-badge-row show" id="vmBadge" data-mode="female">
+      <div class="vb-dot"></div>
+      <span class="vb-text">Selected: <strong id="vmBadgeLabel">Female — clear, natural Tamil voice</strong></span>
+    </div>
+  </div>
+
+  <button class="btn-convert" id="convertBtn" disabled>✦ &nbsp; Convert to Tamil Voice</button>
+
+  <div class="err-box" id="errBox">⚠ <span id="errMsg"></span></div>
+
+  <div class="prog-wrap" id="progWrap">
+    <div class="prog-card">
+      <div class="prog-top">
+        <span class="prog-lbl">Converting</span>
+        <span class="prog-pct" id="progPct">0%</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+      <div class="prog-msg" id="progMsg">Initializing…</div>
+      <div class="chunk-row" id="chunkRow"></div>
+    </div>
+  </div>
+
+  <div class="result-wrap" id="resultWrap">
+    <div class="result-panel">
+      <div class="rp-head">
+        <div class="rp-check">✓</div>
+        <div>
+          <div class="rp-title">Tamil Audio Ready!</div>
+          <div class="rp-sub">மொழிபெயர்ப்பு முடிந்தது</div>
+        </div>
+        <div class="rp-tags">
+          <span class="tag" id="modeBadge"></span>
+          <span class="tag engine" id="engineBadge"></span>
+        </div>
+      </div>
+      <div class="rp-body">
+        <div class="a-lbl">Tamil Audio Output</div>
+        <div class="a-shell"><audio id="tamilAudio" controls preload="metadata"></audio></div>
+        <div class="text-nav">
+          <button class="btn-tnav en-n" id="goEn">
+            <div class="tn-icon">📄</div>
+            <div class="tn-label">English Text</div>
+            <div class="tn-sub">View Transcription</div>
+            <span class="tn-arr">→</span>
+          </button>
+          <button class="btn-tnav ta-n" id="goTa">
+            <div class="tn-icon">📄</div>
+            <div class="tn-label" style="font-family:'Noto Serif Tamil',serif;font-size:14px">தமிழ் உரை</div>
+            <div class="tn-sub">View Translation</div>
+            <span class="tn-arr">→</span>
+          </button>
+        </div>
+        <div class="action-row">
+          <button class="btn-dl" id="dlBtn">↓ &nbsp; Download Tamil Audio</button>
+          <button class="btn-again" id="resetBtn">↺ New</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FEATURE STRIP — reflects deep-translator pipeline ── -->
+  <div class="feat-strip">
+    <div class="feat">
+      <div class="feat-ic a">🎙</div>
+      <div>
+        <div class="feat-nm">Speech Recognition</div>
+        <div class="feat-vl">Whisper Base</div>
+      </div>
+    </div>
+    <div class="feat">
+      <div class="feat-ic b">🌐</div>
+      <div>
+        <div class="feat-nm">Translation Engine</div>
+        <div class="feat-vl">Google Translate</div><!-- ← was "Helsinki-NLP MT" -->
+      </div>
+    </div>
+    <div class="feat">
+      <div class="feat-ic c">🎭</div>
+      <div>
+        <div class="feat-nm">Voice Synthesis</div>
+        <div class="feat-vl">Edge-TTS / gTTS</div><!-- ← was "XTTS-v2 / gTTS" -->
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-ft">
+    <div class="ft-en">VoiceWeave · Free &amp; Open-Source · English → Tamil</div>
+    <div class="ft-ta">தமிழ் மொழி மாற்றி — Male · Female · Child</div>
+  </footer>
+</div>
+</div>
+
+<!-- ══════════════ PAGE: ENGLISH TEXT ══════════════ -->
+<div class="page" id="pg-en">
+<div class="wrap slim">
+  <div class="tp-nav">
+    <button class="btn-back" id="backFromEn">← Back</button>
+    <h2 class="tp-title en">English Transcription</h2>
+  </div>
+  <div class="text-card en-c">
+    <span class="lang-flag en">🇬🇧 &nbsp; English · Original Speech</span>
+    <div class="t-body" id="enBody">—</div>
+    <div class="text-ft">
+      <span class="ch-info" id="enChars">0 characters</span>
+      <button class="btn-copy" id="cpEn">Copy Text</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════ PAGE: TAMIL TEXT ══════════════ -->
+<div class="page" id="pg-ta">
+<div class="wrap slim">
+  <div class="tp-nav">
+    <button class="btn-back" id="backFromTa">← Back</button>
+    <h2 class="tp-title ta">தமிழ் மொழிபெயர்ப்பு</h2>
+  </div>
+  <div class="text-card ta-c">
+    <span class="lang-flag ta">🇮🇳 &nbsp; தமிழ் · மொழிபெயர்ப்பு</span>
+    <div class="t-body ta" id="taBody">—</div>
+    <div class="text-ft">
+      <span class="ch-info" id="taChars">0 characters</span>
+      <button class="btn-copy" id="cpTa">Copy Text</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"><div class="t-dot"></div><span id="toastMsg">Done!</span></div>
+
+<script>
+/* ── WAVEFORM ─────────────────────────────────────────────────────────────── */
+(function(){
+  const bar=document.getElementById('waveDeco');
+  const hs=[5,9,16,24,32,38,42,44,40,34,26,18,11,7,10,18,28,36,42,44,40,32,22,14,8,6,11,20,30,38,43,44,39,29,19,12,7,9,17,27,36,42,44,41,33,23,15,9];
+  const cols=['#a855f7','#ec4899','#22d3ee','#f97316','#818cf8','#fb923c'];
+  hs.forEach((h,i)=>{
+    const d=document.createElement('div');d.className='wb';
+    const c=cols[i%cols.length];
+    d.style.cssText=`--h:${h}px;--d:${.8+Math.random()*.9}s;--del:${(i*.042).toFixed(2)}s;height:${h*.25}px;background:linear-gradient(to top,${c},${c}22)`;
+    bar.appendChild(d);
+  });
+})();
+
+/* ── STATE ───────────────────────────────────────────────────────────────── */
+let jobId=null,pollT=null,file=null,result={},voiceMode='female';
+const $=id=>document.getElementById(id);
+function nav(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');window.scrollTo(0,0)}
+
+/* ── PAGE NAV ─────────────────────────────────────────────────────────────── */
+$('goEn').onclick=()=>{$('enBody').textContent=result.transcription||'(No text available)';$('enChars').textContent=(result.transcription||'').length+' characters';nav('pg-en')};
+$('goTa').onclick=()=>{$('taBody').textContent=result.tamil_text||'(No text available)';$('taChars').textContent=(result.tamil_text||'').length+' characters';nav('pg-ta')};
+$('backFromEn').onclick=()=>nav('pg-home');
+$('backFromTa').onclick=()=>nav('pg-home');
+
+/* ── COPY ─────────────────────────────────────────────────────────────────── */
+function makeCopy(btnId,srcId){
+  $(btnId).onclick=()=>{
+    navigator.clipboard.writeText($(srcId).textContent).then(()=>{
+      $(btnId).textContent='Copied!';$(btnId).classList.add('ok');
+      setTimeout(()=>{$(btnId).textContent='Copy Text';$(btnId).classList.remove('ok')},2000);
+    });
+  };
+}
+makeCopy('cpEn','enBody');makeCopy('cpTa','taBody');
+
+/* ── VOICE MODE ──────────────────────────────────────────────────────────── */
+const VM_INFO={
+  male  :{label:'Male — deep, deliberate Tamil voice',badge:'👨 Male Voice'},
+  female:{label:'Female — clear, natural Tamil voice',badge:'👩 Female Voice'},
+  child :{label:'Child — light, bright Tamil voice',  badge:'🧒 Child Voice'},
+};
+function selectVoice(mode){
+  voiceMode=mode;
+  document.querySelectorAll('#voiceSelector .vm-card').forEach(c=>c.classList.toggle('selected',c.dataset.mode===mode));
+  const b=$('vmBadge');b.dataset.mode=mode;b.classList.add('show');
+  const cols={male:'#38bdf8',female:'#e879f9',child:'#fb923c'};
+  const dot=b.querySelector('.vb-dot');
+  dot.style.background=cols[mode];dot.style.boxShadow=`0 0 8px ${cols[mode]}`;
+  $('vmBadgeLabel').textContent=VM_INFO[mode].label;
+}
+
+/* ── UPLOAD ──────────────────────────────────────────────────────────────── */
+const card=$('uploadCard'),inp=$('fileInput');
+card.addEventListener('dragover',e=>{e.preventDefault();card.classList.add('drag-on')});
+card.addEventListener('dragleave',()=>card.classList.remove('drag-on'));
+card.addEventListener('drop',e=>{e.preventDefault();card.classList.remove('drag-on');if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0])});
+card.addEventListener('click',()=>inp.click());
+inp.addEventListener('change',()=>{if(inp.files[0])handleFile(inp.files[0])});
+
+function handleFile(f){
+  file=f;
+  $('fpName').textContent=f.name;$('fpSize').textContent=fmt(f.size);
+  $('filePill').classList.add('show');
+  card.classList.add('has-file');
+  $('origAudio').src=URL.createObjectURL(f);
+  $('origRow').classList.add('show');
+  $('voiceSelector').classList.add('show');
+  $('convertBtn').disabled=false;
+  hideErr();
+}
+function fmt(b){return b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(1)+' MB'}
+
+$('fpRemove').onclick=e=>{e.stopPropagation();resetAll()};
+$('resetBtn').onclick=resetAll;
+function resetAll(){
+  file=null;jobId=null;result={};
+  if(pollT)clearInterval(pollT);
+  inp.value='';
+  $('filePill').classList.remove('show');
+  card.classList.remove('has-file','drag-on');
+  $('origRow').classList.remove('show');$('origAudio').src='';
+  $('voiceSelector').classList.remove('show');
+  $('convertBtn').disabled=true;
+  $('convertBtn').innerHTML='✦ &nbsp; Convert to Tamil Voice';
+  $('convertBtn').style.display='block';
+  $('progWrap').classList.remove('show');
+  $('resultWrap').classList.remove('show');
+  $('chunkRow').innerHTML='';
+  voiceMode='female';
+  hideErr();nav('pg-home');
+}
+
+/* ── CONVERT ─────────────────────────────────────────────────────────────── */
+$('convertBtn').onclick=async()=>{
+  if(!file||$('convertBtn').disabled)return;
+  $('convertBtn').disabled=true;
+  hideErr();$('progWrap').classList.add('show');$('resultWrap').classList.remove('show');
+  $('voiceSelector').classList.remove('show');
+  try{
+    if(!jobId){
+      $('convertBtn').innerHTML='⟳ &nbsp; Uploading…';
+      setProg(0,'Uploading audio file…');
+      const fd=new FormData();fd.append('audio',file);
+      const r1=await fetch('/upload',{method:'POST',body:fd});
+      const d1=await r1.json();
+      if(!r1.ok)throw new Error(d1.error||'Upload failed');
+      jobId=d1.job_id;
+    }
+    $('convertBtn').innerHTML='⟳ &nbsp; Converting…';
+    setProg(0,'Starting conversion…');
+    const r2=await fetch('/convert/'+jobId,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({voice_mode:voiceMode})});
+    const d2=await r2.json();
+    if(!r2.ok)throw new Error(d2.error||'Conversion failed');
+    makeChunks(12);poll();
+  }catch(e){
+    showErr(e.message);
+    $('convertBtn').disabled=false;
+    $('convertBtn').innerHTML='✦ &nbsp; Convert to Tamil Voice';
+    $('voiceSelector').classList.add('show');
+  }
+};
+
+/* ── CHUNK DOTS ───────────────────────────────────────────────────────────── */
+function makeChunks(n){
+  const t=$('chunkRow');t.innerHTML='';
+  for(let i=0;i<n;i++){const d=document.createElement('div');d.className='ct';d.id='ct'+i;t.appendChild(d);}
+}
+
+/* ── POLL ─────────────────────────────────────────────────────────────────── */
+function poll(){
+  pollT=setInterval(async()=>{
+    try{
+      const r=await fetch('/status/'+jobId);const d=await r.json();
+      const p=d.progress||0;setProg(p,d.status_msg||stepLbl(p));
+      const active=Math.floor((p/100)*12);
+      document.querySelectorAll('.ct').forEach((c,i)=>{c.className='ct'+(i<active?' done':i===active?' live':'')});
+      if(d.status==='done'){
+        clearInterval(pollT);
+        document.querySelectorAll('.ct').forEach(c=>c.className='ct done');
+        setProg(100,'Translation complete ✓');showResult(d);
+      }else if(d.status==='error'){
+        clearInterval(pollT);showErr(d.error||'Conversion failed.');
+        $('convertBtn').disabled=false;
+        $('convertBtn').innerHTML='✦ &nbsp; Convert to Tamil Voice';
+        $('convertBtn').style.display='block';
+      }
+    }catch(_){}
+  },1100);
+}
+
+/*
+ * ── STEP LABELS ── updated to match the deep-translator pipeline:
+ *    0–9%  : audio loading
+ *   10–19% : Whisper transcription
+ *   20–31% : deep-translator availability check (replaces MarianMT load)
+ *   32–59% : GoogleTranslator → Tamil text
+ *   60–87% : Edge-TTS voice synthesis per chunk
+ *   88–97% : merging audio chunks
+ *   98–100%: complete
+ */
+function stepLbl(p){
+  if(p<10) return 'Loading audio…';
+  if(p<20) return 'Transcribing English speech (Whisper AI)…';
+  if(p<32) return 'Checking translation engine (Google Translate)…';
+  if(p<60) return 'Translating to Tamil (deep-translator)…';
+  if(p<88) return 'Synthesising '+voiceMode+' Tamil voice (Edge-TTS)…';
+  if(p<98) return 'Merging audio chunks…';
+  return 'Complete! 🎉';
+}
+
+function setProg(p,msg){
+  $('progFill').style.width=p+'%';
+  $('progPct').textContent=p+'%';
+  $('progMsg').textContent=msg;
+}
+
+/*
+ * ── SHOW RESULT ── engine badge updated:
+ *   - Translation is always deep-translator (Google/MyMemory)
+ *   - TTS engine badge shows Edge-TTS or gTTS from backend job state
+ */
+function showResult(d){
+  result=d;
+  setTimeout(()=>{
+    $('tamilAudio').src='/stream/'+jobId+'?t='+Date.now();
+    $('resultWrap').classList.add('show');
+    $('voiceSelector').classList.add('show');
+    $('convertBtn').style.display='block';
+    $('convertBtn').disabled=false;
+    $('convertBtn').innerHTML='✦ &nbsp; Convert to Tamil Voice';
+    const m=d.voice_mode||voiceMode;
+    const mb=$('modeBadge');mb.textContent=VM_INFO[m]?.badge||m;mb.className='tag mode-'+m;
+    /* TTS engine label — translation is always Google via deep-translator */
+    $('engineBadge').textContent = d.tts_mode==='edge' ? '🔊 Edge-TTS' : '🔊 gTTS';
+    $('dlBtn').onclick=()=>{
+      const a=document.createElement('a');
+      a.href='/download/'+jobId;
+      a.download='tamil_'+m+'_voice.wav';
+      a.click();
+    };
+    showToast('Tamil audio ready! ('+m+' voice) ✓');
+  },500);
+}
+
+function showErr(m){$('errMsg').textContent=m;$('errBox').classList.add('show')}
+function hideErr(){$('errBox').classList.remove('show')}
+function showToast(m){
+  $('toastMsg').textContent=m;const t=$('toast');t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),4500);
+}
+</script>
+</body>
+</html>
